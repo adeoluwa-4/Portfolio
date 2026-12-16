@@ -1,18 +1,17 @@
 import { useEffect, useRef, useState } from "react";
+import { links, projects } from "../data.js";
 
 const projectLinks = [
-  { href: "#world-cup", label: "World Cup 2026 Predictor", note: "Machine learning" },
-  { href: "#schedai", label: "SchedAI", note: "iOS app" },
-  { href: "#roster", label: "Roster", note: "Daily NBA game" },
-  { href: "#voice-preserve", label: "Voice Preserve", note: "AI tool" },
-  { href: "#more-builds", label: "More builds", note: "Four smaller projects" },
+  ...projects.slice(0, 4).map((project) => ({
+    href: `/projects/#${project.id}`,
+    label: project.title,
+    note: project.kind,
+  })),
+  { href: "/projects/", label: "All projects", note: `${projects.length} builds` },
 ];
 
-const sections = ["about", "projects", "experience", "contact"];
-const pageLinks = [
-  { href: "#experience", id: "experience", label: "Experience" },
-  { href: "#contact", id: "contact", label: "Contact" },
-];
+// In page order. A page only has some of these, and the nav marks the one being read.
+const sections = ["experience", "projects", "about", "contact"];
 
 const Chevron = () => (
   <svg aria-hidden="true" viewBox="0 0 12 12" className="nav-chevron h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -33,10 +32,11 @@ const ProjectList = ({ onPick }) => (
   </ul>
 );
 
-export function SiteNav({ resumeHref }) {
+export function SiteNav({ page }) {
   const headerRef = useRef(null);
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState("");
+  const onProjectsPage = page === "projects";
   // Only one menu is ever open: "projects" on desktop, "mobile" on small screens.
   const [menu, setMenu] = useState(null);
   const close = () => setMenu(null);
@@ -47,7 +47,7 @@ export function SiteNav({ resumeHref }) {
       const line = window.innerHeight * 0.35;
       const current = sections.filter((id) => document.getElementById(id)?.getBoundingClientRect().top <= line).pop();
       const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
-      setActive(atEnd ? "contact" : current || "");
+      setActive(atEnd ? "contact" : current || (onProjectsPage ? "projects" : ""));
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -56,7 +56,7 @@ export function SiteNav({ resumeHref }) {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
-  }, []);
+  }, [onProjectsPage]);
 
   useEffect(() => {
     if (!menu) return undefined;
@@ -84,29 +84,34 @@ export function SiteNav({ resumeHref }) {
   return (
     <header ref={headerRef} className={`site-nav ${scrolled || menu === "mobile" ? "is-scrolled" : ""}`}>
       <nav aria-label="Main" className="site-nav-bar mx-auto flex max-w-6xl items-center justify-between px-6 md:px-10">
-        <a href="#top" onClick={close} className="nav-name">
+        <a href={onProjectsPage ? "/" : "#top"} onClick={close} className="nav-name">
           Ade Adekoya
         </a>
 
         <div className="hidden items-center gap-1 md:flex">
-          <a href="#about" {...linkProps("about")}>
-            About
+          <a href="/#experience" {...linkProps("experience")}>
+            Experience
           </a>
           <div
-            className="relative"
+            className="relative flex items-center"
             onPointerEnter={(event) => event.pointerType === "mouse" && setMenu("projects")}
             onPointerLeave={(event) => event.pointerType === "mouse" && close()}
             onBlur={(event) => !event.currentTarget.contains(event.relatedTarget) && close()}
           >
+            <a href="/projects/" {...linkProps("projects")}>
+              Projects
+            </a>
+            {/* The link goes to the page. This opens the list for keyboard and touch. */}
             <button
               type="button"
+              aria-label="Show project list"
               aria-expanded={menu === "projects"}
               aria-controls="menu-projects"
               // A mouse has already opened it by hovering, so its click must not close it again.
               onClick={(event) => setMenu(menu === "projects" && event.detail === 0 ? null : "projects")}
-              {...linkProps("projects")}
+              className="nav-toggle"
             >
-              Projects <Chevron />
+              <Chevron />
             </button>
             <div id="menu-projects" className={`menu ${menu === "projects" ? "is-open" : ""}`}>
               <div className="menu-surface">
@@ -114,12 +119,16 @@ export function SiteNav({ resumeHref }) {
               </div>
             </div>
           </div>
-          {pageLinks.map((item) => (
-            <a key={item.id} href={item.href} {...linkProps(item.id)}>
-              {item.label}
-            </a>
-          ))}
-          <a href={resumeHref} target="_blank" rel="noreferrer" className="nav-resume ml-3">
+          <a href="/#about" {...linkProps("about")}>
+            About
+          </a>
+          <a href="#contact" {...linkProps("contact")}>
+            Contact
+          </a>
+          <a href={links.github} target="_blank" rel="noreferrer" className="nav-link">
+            GitHub
+          </a>
+          <a href={links.resume} target="_blank" rel="noreferrer" className="nav-resume ml-3">
             Resume
           </a>
         </div>
@@ -137,18 +146,22 @@ export function SiteNav({ resumeHref }) {
 
       <div id="menu-mobile" className={`menu menu-mobile md:hidden ${menu === "mobile" ? "is-open" : ""}`}>
         <div className="menu-surface">
-          <a href="#about" onClick={close} className="menu-item">
-            About
+          <a href="/#experience" onClick={close} className="menu-item">
+            Experience
           </a>
           <p className="menu-label">Projects</p>
           <ProjectList onPick={close} />
           <hr className="menu-rule" />
-          {pageLinks.map((item) => (
-            <a key={item.id} href={item.href} onClick={close} className="menu-item">
-              {item.label}
-            </a>
-          ))}
-          <a href={resumeHref} target="_blank" rel="noreferrer" onClick={close} className="menu-item">
+          <a href="/#about" onClick={close} className="menu-item">
+            About
+          </a>
+          <a href="#contact" onClick={close} className="menu-item">
+            Contact
+          </a>
+          <a href={links.github} target="_blank" rel="noreferrer" onClick={close} className="menu-item">
+            GitHub
+          </a>
+          <a href={links.resume} target="_blank" rel="noreferrer" onClick={close} className="menu-item">
             Resume
           </a>
         </div>
