@@ -1,4 +1,8 @@
 import { useEffect, useRef, useState } from "react";
+import { BackToTop, SiteNav } from "./src/components/SiteNav.jsx";
+import { CustomCursor, Magnetic, Tilt, useSpotlight } from "./src/components/interactions.jsx";
+
+const resumeHref = "/Ade_Adekoya_Resume_.pdf";
 
 const heroIcons = [
   {
@@ -19,7 +23,7 @@ const heroIcons = [
   {
     label: "Resume",
     icon: "/icons/resume.svg",
-    href: "/Ade_Adekoya_Resume_.pdf",
+    href: resumeHref,
   },
 ];
 
@@ -86,9 +90,11 @@ const IconRow = ({ className }) => (
 
 export default function PortfolioWebsite() {
   const rootRef = useRef(null);
+  const layersRef = useRef(null);
 
   const projects = [
     {
+      id: "schedai",
       title: "SchedAI",
       description:
         "An AI powered planning app that converts natural language into structured daily plans, with offline parsing support and a polished cross platform experience.",
@@ -99,6 +105,7 @@ export default function PortfolioWebsite() {
       stats: ["Available on the App Store", "Task planning", "Real time scheduling", "OpenAI integration", "Personalized plans"],
     },
     {
+      id: "roster",
       title: "Roster",
       description:
         "A daily NBA guessing game where players identify the mystery athlete in 10 tries using team, height, position, draft year, nationality, and conference clues.",
@@ -109,6 +116,7 @@ export default function PortfolioWebsite() {
       stats: ["10 guesses", "6 clues", "Daily challenge", "Stats and streaks"],
     },
     {
+      id: "voice-preserve",
       title: "Voice Preserve",
       description:
         "A voice driven AI project focused on natural interaction, responsive feedback, and a clean path from capture to deployment.",
@@ -212,9 +220,12 @@ export default function PortfolioWebsite() {
   const [preview, setPreview] = useState(null);
   const closePreview = () => setPreview(null);
 
+  useSpotlight(rootRef);
+
   useEffect(() => {
     const root = rootRef.current;
-    if (!root) return;
+    const layers = layersRef.current;
+    if (!root || !layers) return;
 
     const revealItems = root.querySelectorAll(".scroll-reveal");
     const revealObserver = new IntersectionObserver(
@@ -239,14 +250,14 @@ export default function PortfolioWebsite() {
 
     const applyParallax = () => {
       frameId = 0;
-      root.style.setProperty("--parallax-deep-x", `${pointerX * -56}px`);
-      root.style.setProperty("--parallax-deep-y", `${pointerY * -28 + scrollDepth * -68}px`);
-      root.style.setProperty("--parallax-mid-x", `${pointerX * 44}px`);
-      root.style.setProperty("--parallax-mid-y", `${pointerY * 28 + scrollDepth * -42}px`);
-      root.style.setProperty("--parallax-near-x", `${pointerX * -34}px`);
-      root.style.setProperty("--parallax-near-y", `${pointerY * 36 + scrollDepth * 28}px`);
-      root.style.setProperty("--parallax-grid-x", `${pointerX * 24}px`);
-      root.style.setProperty("--parallax-grid-y", `${pointerY * 18 + scrollDepth * -22}px`);
+      layers.style.setProperty("--parallax-deep-x", `${pointerX * -56}px`);
+      layers.style.setProperty("--parallax-deep-y", `${pointerY * -28 + scrollDepth * -68}px`);
+      layers.style.setProperty("--parallax-mid-x", `${pointerX * 44}px`);
+      layers.style.setProperty("--parallax-mid-y", `${pointerY * 28 + scrollDepth * -42}px`);
+      layers.style.setProperty("--parallax-near-x", `${pointerX * -34}px`);
+      layers.style.setProperty("--parallax-near-y", `${pointerY * 36 + scrollDepth * 28}px`);
+      layers.style.setProperty("--parallax-grid-x", `${pointerX * 24}px`);
+      layers.style.setProperty("--parallax-grid-y", `${pointerY * 18 + scrollDepth * -22}px`);
     };
 
     const queueParallax = () => {
@@ -291,7 +302,7 @@ export default function PortfolioWebsite() {
 
   return (
     <div ref={rootRef} className="portfolio-bg parallax-root relative min-h-screen text-white">
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+      <div ref={layersRef} className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="parallax-layer parallax-deep">
           <div className="slideshow-layer" />
         </div>
@@ -306,9 +317,11 @@ export default function PortfolioWebsite() {
         </div>
       </div>
 
-      <section className="slide-panel relative z-10 overflow-hidden border-b border-white/10" style={{ animationDelay: "0.05s" }}>
+      <SiteNav resumeHref={resumeHref} />
+
+      <section id="top" className="slide-panel relative z-10 overflow-hidden border-b border-white/10" style={{ animationDelay: "0.05s" }}>
         <div className="absolute inset-0 bg-gradient-to-br from-blue-500/20 via-indigo-500/10 to-emerald-400/10" />
-        <div className="relative mx-auto max-w-6xl px-6 py-20 md:px-10 md:py-28">
+        <div className="relative mx-auto max-w-6xl px-6 pb-20 pt-32 md:px-10 md:pb-28 md:pt-36">
           <div className="grid items-center gap-10 md:grid-cols-[1.3fr_0.7fr]">
             <div>
               <p className="mb-4 text-sm font-medium uppercase tracking-[0.25em] text-blue-300">
@@ -329,12 +342,14 @@ export default function PortfolioWebsite() {
                 work.
               </p>
               <div className="hero-cta-row mt-8 flex flex-wrap gap-4">
-                <a
-                  href="#projects"
-                  className="tile-animate rounded-2xl bg-white px-5 py-3 text-sm font-medium text-slate-950 shadow-lg transition hover:-translate-y-0.5"
-                >
-                  View Projects
-                </a>
+                <Magnetic>
+                  <a
+                    href="#projects"
+                    className="rounded-2xl border bg-white px-5 py-3 text-sm font-medium text-slate-950 shadow-lg"
+                  >
+                    View Projects
+                  </a>
+                </Magnetic>
                 <a
                   href="#contact"
                   className="tile-animate rounded-2xl border border-white/20 bg-white/5 px-5 py-3 text-sm font-medium text-white transition hover:bg-white/10"
@@ -346,7 +361,7 @@ export default function PortfolioWebsite() {
             </div>
 
             <div className="flex justify-center md:justify-end">
-              <div className="float-card tile-animate w-full max-w-sm rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-2xl backdrop-blur">
+              <div data-spotlight className="float-card tile-animate w-full max-w-sm rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-2xl backdrop-blur">
                 <div className="rounded-[1.5rem] border border-white/10 bg-slate-900/80 p-6">
                   <p className="text-sm text-slate-400">Currently focused on</p>
                   <ul className="mt-4 space-y-3 text-sm text-slate-200">
@@ -365,9 +380,9 @@ export default function PortfolioWebsite() {
         </div>
       </section>
 
-      <section className="slide-panel scroll-reveal relative z-10 mx-auto max-w-6xl px-6 py-16 md:px-10" style={{ animationDelay: "0.12s" }} id="about">
+      <section className="relative z-10 mx-auto max-w-6xl px-6 py-16 md:px-10" id="about">
         <div className="grid gap-8 md:grid-cols-2">
-          <div className="rounded-3xl border border-white/10 bg-white/5 p-8 shadow-xl">
+          <div data-spotlight className="scroll-reveal rounded-3xl border border-white/10 bg-white/5 p-8 shadow-xl">
             <h2 className="text-2xl font-semibold">About Me</h2>
             <p className="mt-4 leading-7 text-slate-300">
               I like building things that feel clean, practical, and ambitious. My background
@@ -381,14 +396,14 @@ export default function PortfolioWebsite() {
             </p>
           </div>
 
-          <div className="rounded-3xl border border-white/10 bg-white/5 p-8 shadow-xl">
+          <div data-spotlight className="scroll-reveal rounded-3xl border border-white/10 bg-white/5 p-8 shadow-xl" style={{ "--reveal-delay": "90ms" }}>
             <h2 className="text-2xl font-semibold">Skills</h2>
             <div className="mt-5 flex flex-wrap gap-3">
               {skills.map((skill, index) => (
                 <span
                   key={skill}
                   className="chip-animate flex items-center gap-2 rounded-full border border-white/10 bg-slate-900 px-4 py-2 text-sm text-slate-200"
-                  style={{ animationDelay: `${0.18 + index * 0.05}s` }}
+                  style={{ animationDelay: `${0.12 + index * 0.025}s` }}
                 >
                   <span className="flex h-6 w-6 items-center justify-center rounded-full border border-blue-400/20 bg-blue-400/10 text-[0.65rem] uppercase tracking-[0.2em] text-blue-200">
                     {skill[0]}
@@ -401,8 +416,8 @@ export default function PortfolioWebsite() {
         </div>
       </section>
 
-      <section className="slide-panel scroll-reveal relative z-10 mx-auto max-w-6xl px-6 py-8 md:px-10" style={{ animationDelay: "0.2s" }} id="projects">
-        <div className="mb-12 rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-2xl">
+      <section className="relative z-10 mx-auto max-w-6xl px-6 py-8 md:px-10" id="projects">
+        <div id="world-cup" data-spotlight className="scroll-reveal mb-12 rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-2xl">
           <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
             <div>
               <p className="text-sm uppercase tracking-[0.2em] text-blue-300">Flagship Project</p>
@@ -435,28 +450,28 @@ export default function PortfolioWebsite() {
               </div>
             </div>
             <div className="grid gap-4 sm:grid-cols-3">
-              {flagshipImages.map((image, index) => (
-                <button
-                  key={image.src}
-                  type="button"
-                  onClick={() => setPreview(image)}
-                  aria-label={`Preview ${image.alt}`}
-                  className="slide-panel tile-animate overflow-hidden rounded-3xl border border-white/10 bg-slate-900/70"
-                  style={{ animationDelay: `${0.22 + index * 0.08}s` }}
-                >
-                  <img
-                    src={image.src}
-                    alt={image.alt}
-                    loading="lazy"
-                    className="h-48 w-full object-contain bg-slate-950 transition duration-200 hover:scale-105"
-                  />
-                </button>
+              {flagshipImages.map((image) => (
+                <Tilt key={image.src} max={7}>
+                  <button
+                    type="button"
+                    onClick={() => setPreview(image)}
+                    aria-label={`Preview ${image.alt}`}
+                    className="tile-animate h-full w-full overflow-hidden rounded-3xl border border-white/10 bg-slate-900/70"
+                  >
+                    <img
+                      src={image.src}
+                      alt={image.alt}
+                      loading="lazy"
+                      className="h-48 w-full object-contain bg-slate-950 transition-transform duration-200 hover:scale-105"
+                    />
+                  </button>
+                </Tilt>
               ))}
             </div>
           </div>
         </div>
 
-        <div className="mb-8 flex items-end justify-between gap-4">
+        <div className="scroll-reveal mb-8 flex items-end justify-between gap-4">
           <div>
             <p className="text-sm uppercase tracking-[0.2em] text-blue-300">Selected Work</p>
             <h2 className="mt-2 text-3xl font-semibold">Featured Projects</h2>
@@ -465,83 +480,91 @@ export default function PortfolioWebsite() {
 
         <div className="mb-10 grid gap-6 md:grid-cols-3">
           {featuredImages.map((image, index) => (
-            <button
-              key={image.src}
-              type="button"
-              onClick={() => setPreview(image)}
-              aria-label={`Preview ${image.alt}`}
-              className="slide-panel tile-animate group rounded-3xl border border-white/10 bg-white/5 p-4 shadow-xl"
-              style={{ animationDelay: `${0.26 + index * 0.08}s` }}
-            >
-              <div className="overflow-hidden rounded-2xl border border-white/10 bg-slate-900/60">
-                <img
-                  src={image.src}
-                  className="h-56 w-full object-contain bg-slate-950 transition duration-300 group-hover:scale-[1.02]"
-                  alt={image.alt}
-                  loading="lazy"
-                />
-              </div>
-            </button>
+            <Tilt key={image.src} max={6} className="scroll-reveal" style={{ "--reveal-delay": `${index * 80}ms` }}>
+              <button
+                type="button"
+                data-spotlight
+                onClick={() => setPreview(image)}
+                aria-label={`Preview ${image.alt}`}
+                className="tile-animate group h-full w-full rounded-3xl border border-white/10 bg-white/5 p-4 shadow-xl"
+              >
+                <div className="overflow-hidden rounded-2xl border border-white/10 bg-slate-900/60">
+                  <img
+                    src={image.src}
+                    className="h-56 w-full object-contain bg-slate-950 transition-transform duration-300 group-hover:scale-[1.02]"
+                    alt={image.alt}
+                    loading="lazy"
+                  />
+                </div>
+              </button>
+            </Tilt>
           ))}
         </div>
 
         <div className="grid gap-6 md:grid-cols-3">
           {projects.map((project, index) => (
-            <div
+            <Tilt
               key={project.title}
-              className="scroll-reveal tile-animate flex h-full flex-col rounded-3xl border border-white/10 bg-white/5 p-6 shadow-xl transition hover:-translate-y-1"
-              style={{ "--reveal-delay": `${index * 90}ms` }}
+              id={project.id}
+              max={4}
+              className="scroll-reveal"
+              style={{ "--reveal-delay": `${index * 80}ms` }}
             >
-              <div className="flex flex-col gap-4">
-                <h3 className="text-xl font-semibold">{project.title}</h3>
-                <p className="text-sm leading-6 text-slate-300">{project.description}</p>
-              </div>
-              <div className="mt-5 mb-8 flex flex-wrap gap-3 pb-4 text-xs text-slate-400">
-                {project.tech.map((item) => (
-                  <span
-                    key={item}
-                    className="rounded-full bg-slate-900 px-3 py-1 text-xs text-slate-300"
-                  >
-                    {item}
-                  </span>
-                ))}
-              </div>
-              <div className="mt-5 flex flex-wrap gap-3 text-xs text-slate-400">
-                {project.stats.map((item) => (
-                  <span key={item} className="rounded-full border border-white/10 px-3 py-1">
-                    {item}
-                  </span>
-                ))}
-              </div>
-              {project.link || project.code ? (
-                <div className="mt-auto pt-4 flex gap-3 text-sm">
-                  {project.link ? (
-                    <a
-                      href={project.link}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="rounded-xl border border-slate-200 bg-white px-4 py-2 font-medium text-slate-950 shadow-lg transition hover:-translate-y-0.5 hover:bg-slate-100"
-                    >
-                      {project.linkLabel || "Project Link"}
-                    </a>
-                  ) : null}
-                  {project.code ? (
-                    <a
-                      href={project.code}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="rounded-xl border border-white/20 px-4 py-2 font-medium text-white transition hover:border-blue-300 hover:bg-white/5"
-                    >
-                      GitHub
-                    </a>
-                  ) : null}
+              <div
+                data-spotlight
+                className="tile-animate flex h-full flex-col rounded-3xl border border-white/10 bg-white/5 p-6 shadow-xl"
+              >
+                <div className="flex flex-col gap-4">
+                  <h3 className="text-xl font-semibold">{project.title}</h3>
+                  <p className="text-sm leading-6 text-slate-300">{project.description}</p>
                 </div>
-              ) : null}
-            </div>
+                <div className="mt-5 mb-8 flex flex-wrap gap-3 pb-4 text-xs text-slate-400">
+                  {project.tech.map((item) => (
+                    <span
+                      key={item}
+                      className="rounded-full bg-slate-900 px-3 py-1 text-xs text-slate-300"
+                    >
+                      {item}
+                    </span>
+                  ))}
+                </div>
+                <div className="mt-5 flex flex-wrap gap-3 text-xs text-slate-400">
+                  {project.stats.map((item) => (
+                    <span key={item} className="rounded-full border border-white/10 px-3 py-1">
+                      {item}
+                    </span>
+                  ))}
+                </div>
+                {project.link || project.code ? (
+                  <div className="mt-auto pt-4 flex gap-3 text-sm">
+                    {project.link ? (
+                      <a
+                        href={project.link}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="rounded-xl border border-slate-200 bg-white px-4 py-2 font-medium text-slate-950 shadow-lg transition hover:-translate-y-0.5 hover:bg-slate-100"
+                      >
+                        {project.linkLabel || "Project Link"}
+                      </a>
+                    ) : null}
+                    {project.code ? (
+                      <a
+                        href={project.code}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="rounded-xl border border-white/20 px-4 py-2 font-medium text-white transition hover:border-blue-300 hover:bg-white/5"
+                      >
+                        GitHub
+                      </a>
+                    ) : null}
+                  </div>
+                ) : null}
+              </div>
+            </Tilt>
           ))}
         </div>
 
-        <div className="mt-24">
+        <div id="more-builds" className="mt-24">
           <div className="scroll-reveal mb-10 grid gap-5 border-b border-white/15 pb-8 md:grid-cols-[0.75fr_1.25fr] md:items-end">
             <div>
               <p className="text-sm uppercase tracking-[0.2em] text-blue-300">More Builds</p>
@@ -555,59 +578,67 @@ export default function PortfolioWebsite() {
 
           <div className="grid gap-5 md:grid-cols-2">
             {moreProjects.map((project, index) => (
-              <article
+              <Tilt
                 key={project.title}
-                className="scroll-reveal more-project-card group relative overflow-hidden rounded-3xl border border-white/15 bg-black p-6 md:p-8"
-                style={{ "--reveal-delay": `${(index % 2) * 120}ms` }}
+                max={4}
+                className="scroll-reveal"
+                style={{ "--reveal-delay": `${(index % 2) * 80}ms` }}
               >
-                <div className="flex items-start justify-between gap-6">
-                  <p className="text-xs font-medium tracking-[0.25em] text-slate-500">PROJECT {project.number}</p>
-                  <span aria-hidden="true" className="project-arrow text-xl text-slate-500">↗</span>
-                </div>
-                <h3 className="mt-10 text-2xl font-semibold">{project.title}</h3>
-                <p className="mt-4 max-w-xl text-sm leading-6 text-slate-300">{project.description}</p>
-                <div className="mt-6 flex flex-wrap gap-2">
-                  {project.tech.map((item) => (
-                    <span key={item} className="rounded-full border border-white/15 px-3 py-1 text-xs text-slate-300">
-                      {item}
-                    </span>
-                  ))}
-                </div>
-                <div className="mt-8 flex flex-wrap gap-3 text-sm">
-                  {project.link ? (
+                <article
+                  data-spotlight
+                  className="more-project-card group h-full rounded-3xl border border-white/15 bg-black p-6 md:p-8"
+                >
+                  <div className="flex items-start justify-between gap-6">
+                    <p className="text-xs font-medium tracking-[0.25em] text-slate-500">PROJECT {project.number}</p>
+                    <span aria-hidden="true" className="project-arrow text-xl text-slate-500">↗</span>
+                  </div>
+                  <h3 className="mt-10 text-2xl font-semibold">{project.title}</h3>
+                  <p className="mt-4 max-w-xl text-sm leading-6 text-slate-300">{project.description}</p>
+                  <div className="mt-6 flex flex-wrap gap-2">
+                    {project.tech.map((item) => (
+                      <span key={item} className="rounded-full border border-white/15 px-3 py-1 text-xs text-slate-300">
+                        {item}
+                      </span>
+                    ))}
+                  </div>
+                  <div className="mt-8 flex flex-wrap gap-3 text-sm">
+                    {project.link ? (
+                      <a
+                        href={project.link}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="rounded-xl border border-slate-200 bg-white px-4 py-2 font-medium text-slate-950 transition hover:-translate-y-0.5"
+                      >
+                        {project.linkLabel}
+                      </a>
+                    ) : null}
                     <a
-                      href={project.link}
+                      href={project.code}
                       target="_blank"
                       rel="noreferrer"
-                      className="rounded-xl border border-slate-200 bg-white px-4 py-2 font-medium text-slate-950 transition hover:-translate-y-0.5"
+                      className="rounded-xl border border-white/20 px-4 py-2 font-medium text-white transition hover:border-white/50 hover:bg-white/5"
                     >
-                      {project.linkLabel}
+                      View GitHub
                     </a>
-                  ) : null}
-                  <a
-                    href={project.code}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="rounded-xl border border-white/20 px-4 py-2 font-medium text-white transition hover:border-white/50 hover:bg-white/5"
-                  >
-                    View GitHub
-                  </a>
-                </div>
-              </article>
+                  </div>
+                </article>
+              </Tilt>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="slide-panel scroll-reveal relative z-10 mx-auto max-w-6xl px-6 py-16 md:px-10" style={{ animationDelay: "0.26s" }} id="experience">
-        <p className="text-sm uppercase tracking-[0.2em] text-blue-300">Background</p>
-        <h2 className="mt-2 text-3xl font-semibold">Experience</h2>
+      <section className="relative z-10 mx-auto max-w-6xl px-6 py-16 md:px-10" id="experience">
+        <div className="scroll-reveal">
+          <p className="text-sm uppercase tracking-[0.2em] text-blue-300">Background</p>
+          <h2 className="mt-2 text-3xl font-semibold">Experience</h2>
+        </div>
         <div className="mt-8 space-y-5">
-          {experience.map((item, index) => (
+          {experience.map((item) => (
             <div
               key={item.role}
-              className="slide-panel tile-animate rounded-3xl border border-white/10 bg-white/5 p-6 shadow-xl"
-              style={{ animationDelay: `${0.38 + index * 0.08}s` }}
+              data-spotlight
+              className="scroll-reveal rounded-3xl border border-white/10 bg-white/5 p-6 shadow-xl"
             >
               <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                 <div>
@@ -638,13 +669,31 @@ export default function PortfolioWebsite() {
         </div>
       </section>
 
-      <section className="slide-panel scroll-reveal relative z-10 mx-auto max-w-6xl px-6 pb-20 md:px-10" style={{ animationDelay: "0.32s" }} id="contact">
-        <div className="rounded-[2rem] border border-white/10 bg-gradient-to-r from-blue-500/15 to-purple-500/15 p-8 shadow-2xl">
+      <section className="relative z-10 mx-auto max-w-6xl px-6 pb-20 md:px-10" id="contact">
+        <div data-spotlight className="scroll-reveal rounded-[2rem] border border-white/10 bg-gradient-to-r from-blue-500/15 to-purple-500/15 p-8 shadow-2xl">
           <h2 className="text-3xl font-semibold">Let’s build something great</h2>
           <p className="mt-4 max-w-2xl leading-7 text-slate-300">
             I’m interested in opportunities where I can contribute, learn fast, and ship useful
             products. Reach out for internships, collaborations, or tech conversations.
           </p>
+          <div className="mt-6 flex flex-wrap gap-4">
+            <Magnetic>
+              <a
+                href="mailto:adeoluwaadekoya4@gmail.com"
+                className="rounded-2xl border bg-white px-5 py-3 text-sm font-medium text-slate-950 shadow-lg"
+              >
+                Email me
+              </a>
+            </Magnetic>
+            <a
+              href="https://www.linkedin.com/in/adeoluwa-adekoya-656836324"
+              target="_blank"
+              rel="noreferrer"
+              className="tile-animate rounded-2xl border border-white/20 bg-white/5 px-5 py-3 text-sm font-medium text-white"
+            >
+              LinkedIn
+            </a>
+          </div>
         </div>
       </section>
       {preview && (
@@ -667,12 +716,14 @@ export default function PortfolioWebsite() {
             <img
               src={preview.src}
               alt={preview.alt}
-              className="mx-auto max-h-[80vh] max-w-[90vw] object-contain"
+              className="mx-auto max-h-[80vh] max-w-full object-contain"
             />
             <p className="mt-4 text-center text-sm text-slate-300">{preview.alt}</p>
           </div>
         </div>
       )}
+      <BackToTop />
+      <CustomCursor />
     </div>
   );
 }
