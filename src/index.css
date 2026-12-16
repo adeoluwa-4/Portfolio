@@ -2,6 +2,17 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Smooth scrolling. The padding keeps anchor targets clear of the fixed nav. */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
+}
+
 @keyframes slideshowBg {
   0% {
     background-position: 0% 50%;
@@ -174,26 +185,17 @@
   opacity: 0;
   transform: translateY(28px);
   animation: none;
-  transition: opacity 700ms ease var(--reveal-delay, 0ms), transform 700ms ease var(--reveal-delay, 0ms);
+  transition: opacity 600ms var(--ease-out) var(--reveal-delay, 0ms), transform 600ms var(--ease-out) var(--reveal-delay, 0ms);
+}
+
+/* Cancels the 28px offset when an anchor jumps to a card that has not revealed yet. */
+.scroll-reveal[id] {
+  scroll-margin-top: 1.75rem;
 }
 
 .scroll-reveal.is-visible {
   opacity: 1;
   transform: translateY(0);
-}
-
-.more-project-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.07), transparent 42%);
-  opacity: 0;
-  transition: opacity 300ms ease;
-}
-
-.more-project-card:hover::before {
-  opacity: 1;
 }
 
 .project-arrow {
@@ -220,6 +222,8 @@
   max-width: 100%;
   overflow: hidden;
   white-space: nowrap;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
   border-right: 2px solid rgba(147, 197, 253, 0.95);
   animation: typing 2.8s steps(34, end) 0.25s forwards, caretBlink 0.9s step-end infinite;
 }
@@ -310,15 +314,339 @@
   transition: transform 240ms ease, box-shadow 240ms ease, border-color 240ms ease;
 }
 
-.tile-animate:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 24px 44px rgba(2, 6, 23, 0.35);
-  border-color: rgba(147, 197, 253, 0.38);
+@media (hover: hover) and (pointer: fine) {
+  .tile-animate:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 24px 44px rgba(2, 6, 23, 0.35);
+    border-color: rgba(255, 255, 255, 0.38);
+  }
+}
+
+/* Hover and press feedback. `scale` is its own property, so it stacks with any transform. */
+.portfolio-bg :is(a, button) {
+  transition: transform 200ms var(--ease-out), scale 140ms var(--ease-out), background-color 160ms ease,
+    border-color 160ms ease, opacity 160ms ease;
+}
+
+.portfolio-bg :is(a, button):active {
+  scale: 0.97;
+}
+
+.portfolio-bg :is(a, button):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+/* Cursor spotlight: a soft fill plus a lit 1px border, both centred on the pointer. */
+[data-spotlight] {
+  position: relative;
+}
+
+[data-spotlight]::before,
+[data-spotlight]::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+[data-spotlight]::before {
+  background: radial-gradient(420px circle at var(--spot-x, -999px) var(--spot-y, -999px), rgba(255, 255, 255, 0.06), transparent 70%);
+}
+
+[data-spotlight]::after {
+  padding: 1px;
+  background: radial-gradient(320px circle at var(--spot-x, -999px) var(--spot-y, -999px), rgba(255, 255, 255, 0.9), transparent 75%);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+.spotlight-on [data-spotlight]::before,
+.spotlight-on [data-spotlight]::after {
+  opacity: 1;
+}
+
+/* Tilt */
+.tilt {
+  perspective: 900px;
+}
+
+.tilt-inner {
+  height: 100%;
+  transition: transform 500ms var(--ease-out);
+}
+
+.tilt-inner.is-tilting {
+  transition-duration: 160ms;
+}
+
+/* Magnetic button: quick to follow, springs back on release. */
+.magnetic {
+  transition: transform 500ms var(--ease-spring);
+}
+
+.magnetic.is-pulled {
+  transition: transform 160ms var(--ease-out);
+}
+
+/* Sticky nav */
+.site-nav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 40;
+}
+
+/* The glass sits on a pseudo element so the dropdown can have its own blur. */
+.site-nav::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(10, 10, 10, 0.72);
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  opacity: 0;
+  transition: opacity 240ms ease;
+}
+
+.site-nav.is-scrolled::before {
+  opacity: 1;
+}
+
+.site-nav-bar {
+  height: 5rem;
+  transition: height 240ms var(--ease-out);
+}
+
+.is-scrolled .site-nav-bar {
+  height: 3.5rem;
+}
+
+.nav-name {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transform-origin: left center;
+}
+
+.is-scrolled .nav-name {
+  transform: scale(0.92);
+}
+
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.75rem;
+  font-size: 0.875rem;
+  opacity: 0.72;
+}
+
+.nav-link[aria-current],
+.nav-link[aria-expanded="true"] {
+  opacity: 1;
+}
+
+.nav-resume {
+  padding: 0.4375rem 0.875rem;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.nav-chevron {
+  transition: transform 180ms var(--ease-out);
+}
+
+[aria-expanded="true"] > .nav-chevron {
+  transform: rotate(180deg);
+}
+
+/* Dropdown. The top padding bridges the gap so the pointer can travel into it. */
+.menu {
+  position: absolute;
+  top: 100%;
+  left: -0.5rem;
+  width: 22rem;
+  padding-top: 0.5rem;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-4px) scale(0.97);
+  transform-origin: 3.5rem 0;
+  transition: opacity 120ms ease, transform 120ms ease, visibility 0s 120ms;
+}
+
+.menu.is-open {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out), visibility 0s;
+}
+
+.menu-surface {
+  padding: 0.375rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 1.125rem;
+  background: #0d0d0d;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.6);
+}
+
+.menu-mobile {
+  inset: 100% 0.75rem auto;
+  width: auto;
+  transform-origin: right top;
+}
+
+.menu-mobile .menu-surface {
+  max-height: calc(100dvh - 5rem);
+  overflow-y: auto;
+}
+
+.menu-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.menu-note,
+.menu-label {
+  font-size: 0.75rem;
+  opacity: 0.6;
+}
+
+.menu-note {
+  white-space: nowrap;
+}
+
+.menu-label {
+  padding: 0.75rem 0.75rem 0.25rem;
+}
+
+.menu-rule {
+  margin: 0.375rem 0.75rem;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.menu-item:focus-visible {
+  outline-offset: -2px !important;
+}
+
+/* Back to top */
+.back-to-top {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 30;
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 9999px;
+  background: #0d0d0d;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.portfolio-bg .back-to-top {
+  transition: opacity 180ms ease, transform 200ms var(--ease-out), scale 140ms var(--ease-out),
+    border-color 160ms ease, visibility 0s 200ms;
+}
+
+.portfolio-bg .back-to-top.is-shown {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition-delay: 0s;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav-link:hover {
+    opacity: 1;
+  }
+
+  .nav-resume:hover,
+  .back-to-top:hover {
+    border-color: rgba(255, 255, 255, 0.7);
+  }
+
+  .menu-item:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .back-to-top:hover svg {
+    transform: translateY(-2px);
+  }
+}
+
+.back-to-top svg {
+  transition: transform 180ms var(--ease-out);
+}
+
+/* Custom cursor. Difference blending keeps it visible on white buttons and logos. */
+.cursor {
+  display: none;
+}
+
+.has-cursor,
+.has-cursor * {
+  cursor: none !important;
+}
+
+.has-cursor .cursor {
+  display: block;
+}
+
+.cursor-dot,
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 70;
+  border-radius: 9999px;
+  pointer-events: none;
+  mix-blend-mode: difference;
+}
+
+.cursor-dot {
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  background: #fff;
+}
+
+.cursor-ring {
+  width: 32px;
+  height: 32px;
+  margin: -16px 0 0 -16px;
+  border: 1.5px solid #fff;
+  transition: transform 200ms var(--ease-out);
+}
+
+.cursor-ring.is-active {
+  transform: scale(1.5);
+}
+
+.cursor-ring.is-down {
+  transform: scale(0.8);
 }
 
 .chip-animate {
   opacity: 0;
-  animation: riseIn 0.5s ease-out forwards;
+}
+
+/* Wait for the card to be on screen, otherwise the chips finish before anyone sees them. */
+.is-visible .chip-animate {
+  animation: riseIn 0.4s var(--ease-out) forwards;
 }
 
 @media (max-width: 640px) {
@@ -331,6 +659,17 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .menu,
+  .back-to-top,
+  .tile-animate:hover,
+  .is-scrolled .nav-name {
+    transform: none !important;
+  }
+
   .slideshow-layer,
   .ambient-orb-a,
   .ambient-orb-b,
