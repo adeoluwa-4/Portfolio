@@ -7,5 +7,9 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
   },
+  build: {
+    rollupOptions: {
+      input: ["index.html", "projects/index.html"],
+    },
+  },
 });
-
